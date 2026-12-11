@@ -2,7 +2,7 @@ import logging
 import os
 
 import httpx
-from telegram import Update
+from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
 from telegram.constants import ChatType
 from telegram.ext import Application, CommandHandler, ContextTypes
 
@@ -50,12 +50,23 @@ async def api_request(method: str, path: str, **kwargs):
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not await private_owner(update):
         return
+    keyboard = [
+        [InlineKeyboardButton("👑 Owner", url="https://t.me/SMART_OPll")],
+        [
+            InlineKeyboardButton("💬 Support Group", url="https://t.me/SMART_MUSIC_SUPPORT"),
+            InlineKeyboardButton("📢 Channel", url="https://t.me/GIRLS_BOYS_DP_STYLISH"),
+        ],
+    ]
     await update.effective_message.reply_text(
         "🤖 SMART API KEY MANAGER\n\n"
+        "🔐 Owner-only API key control panel\n\n"
         "/generate - Nayi API key banayein\n"
         "/mykeys - Apni keys dekhein\n"
         "/delete KEY_ID - Key delete karein\n"
-        "/help - Commands dekhein"
+        "/help - Commands dekhein\n\n"
+        f"Owner ID: {OWNER_ID}\n"
+        "Owner: @SMART_OPll",
+        reply_markup=InlineKeyboardMarkup(keyboard),
     )
 
 
