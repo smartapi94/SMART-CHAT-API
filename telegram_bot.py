@@ -51,10 +51,13 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not await private_owner(update):
         return
     keyboard = [
-        [InlineKeyboardButton("👑 Owner", url="https://t.me/SMART_OPll")],
         [
-            InlineKeyboardButton("💬 Support Group", url="https://t.me/SMART_MUSIC_SUPPORT"),
-            InlineKeyboardButton("📢 Channel", url="https://t.me/GIRLS_BOYS_DP_STYLISH"),
+            InlineKeyboardButton("🧡 Owner", url="https://t.me/SMART_OPll"),
+            InlineKeyboardButton("🌸 Premium Plans", url="https://t.me/SMART_OPll"),
+        ],
+        [
+            InlineKeyboardButton("💚 Support Group", url="https://t.me/SMART_MUSIC_SUPPORT"),
+            InlineKeyboardButton("🩵 Channel", url="https://t.me/GIRLS_BOYS_DP_STYLISH"),
         ],
     ]
     await update.effective_message.reply_text(
