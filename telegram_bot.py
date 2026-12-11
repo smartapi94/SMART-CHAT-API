@@ -4,7 +4,7 @@ import os
 import httpx
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
 from telegram.constants import ChatType
-from telegram.ext import Application, CommandHandler, ContextTypes
+from telegram.ext import Application, CallbackQueryHandler, CommandHandler, ContextTypes
 
 logging.basicConfig(
     format="%(asctime)s %(levelname)s %(name)s: %(message)s",
@@ -51,6 +51,15 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not await private_owner(update):
         return
     keyboard = [
+        [
+            InlineKeyboardButton("🟢 Generate Chat Key", callback_data="generate:chat"),
+            InlineKeyboardButton("🟢 Generate Music Key", callback_data="generate:music"),
+        ],
+        [
+            InlineKeyboardButton("🔵 My Keys", callback_data="mykeys"),
+            InlineKeyboardButton("🔴 Delete Key", callback_data="delete_help"),
+        ],
+        [InlineKeyboardButton("🟠 API Status", callback_data="status")],
         [
             InlineKeyboardButton("🧡 Owner", url="https://t.me/SMART_OPll"),
             InlineKeyboardButton("🌸 Premium Plans", url="https://t.me/SMART_OPll"),
@@ -153,6 +162,55 @@ async def delete(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await update.effective_message.reply_text("❌ SMART-CHAT-API se connection nahi ho paya.")
 
 
+
+async def status_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not await private_owner(update):
+        return
+    try:
+        data = await api_request("GET", "/health")
+        await update.effective_message.reply_text(
+            "🟢 SMART CHAT API STATUS\n\n"
+            f"Status: {data.get('status', 'unknown')}\n"
+            f"Service: {data.get('service', 'SMART-CHAT-API')}\n"
+            f"Model: {data.get('model', 'not reported')}\n"
+            f"Gemini configured: {data.get('gemini_configured', 'unknown')}"
+        )
+    except httpx.HTTPError:
+        await update.effective_message.reply_text("🔴 SMART-CHAT-API status check failed.")
+
+
+async def menu_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    query = update.callback_query
+    if not query:
+        return
+    await query.answer()
+    if not await private_owner(update):
+        return
+    action = query.data or ""
+    if action.startswith("generate:"):
+        label = action.split(":", 1)[1]
+        try:
+            data = await api_request("POST", "/admin/keys", json={"label": label})
+            key = data.get("api_key")
+            if not key:
+                await query.message.reply_text("❌ API ne key return nahi ki.")
+                return
+            await query.message.reply_text(
+                "✅ Nayi SMART API Key ban gayi!\n\n"
+                f"Label: {data.get('label', label)}\n"
+                f"API Key:\n{key}\n\n"
+                "⚠️ Ise private jagah save karein. Ye key dobara nahi dikhai jayegi."
+            )
+        except httpx.HTTPError:
+            await query.message.reply_text("❌ Key generate nahi hui. API status aur Admin Token check karein.")
+    elif action == "mykeys":
+        await mykeys(update, context)
+    elif action == "delete_help":
+        await query.message.reply_text("🔴 Key delete karne ke liye /mykeys se ID dekhein, phir /delete KEY_ID bhejein.")
+    elif action == "status":
+        await status_command(update, context)
+
+
 def main():
     missing = [
         name for name, value in (
@@ -171,6 +229,8 @@ def main():
     app.add_handler(CommandHandler("generate", generate))
     app.add_handler(CommandHandler("mykeys", mykeys))
     app.add_handler(CommandHandler("delete", delete))
+    app.add_handler(CommandHandler("status", status_command))
+    app.add_handler(CallbackQueryHandler(menu_callback))
     log.info("SMART API Key Manager polling started")
     app.run_polling(drop_pending_updates=True)
 
