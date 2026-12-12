@@ -1,3 +1,4 @@
+import html
 import logging
 import os
 
@@ -106,12 +107,14 @@ async def generate(update: Update, context: ContextTypes.DEFAULT_TYPE):
         if not key:
             await update.effective_message.reply_text("❌ API ne key return nahi ki. Railway logs check karein.")
             return
+        safe_key = html.escape(str(key))
         await update.effective_message.reply_text(
-            "✅ Nayi SMART CHAT API Key ban gayi!\n\n"
-            f"Label: {data.get('label', label)}\n"
-            f"API Key:\n{key}\n\n"
-            "⚠️ Ise abhi copy karke private jagah save karein. "
-            "Bot ise dobara nahi dikha sakta. Kisi ko forward na karein."
+            "✅ <b>SMART CHAT API KEY CREATED</b>\n\n"
+            f"🏷️ <b>Label:</b> {html.escape(str(data.get('label', label)))}\n"
+            "🔑 <b>Your API Key (tap the copy icon):</b>\n"
+            f"<pre>{safe_key}</pre>\n"
+            "⚠️ <b>Keep it private.</b> Save it securely; the bot cannot show this full key again.",
+            parse_mode=ParseMode.HTML,
         )
     except httpx.HTTPStatusError as exc:
         log.warning("Key create failed with HTTP %s", exc.response.status_code)
@@ -202,11 +205,14 @@ async def menu_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
             if not key:
                 await query.message.reply_text("❌ API ne key return nahi ki.")
                 return
+            safe_key = html.escape(str(key))
             await query.message.reply_text(
-                "✅ Nayi SMART CHAT API Key ban gayi!\n\n"
-                f"Label: {data.get('label', label)}\n"
-                f"API Key:\n{key}\n\n"
-                "⚠️ Ise private jagah save karein. Ye key dobara nahi dikhai jayegi."
+                "✅ <b>SMART CHAT API KEY CREATED</b>\n\n"
+                f"🏷️ <b>Label:</b> {html.escape(str(data.get('label', label)))}\n"
+                "🔑 <b>Your API Key (tap the copy icon):</b>\n"
+                f"<pre>{safe_key}</pre>\n"
+                "⚠️ <b>Keep it private.</b> Save it securely; the bot cannot show this full key again.",
+                parse_mode=ParseMode.HTML,
             )
         except httpx.HTTPError:
             await query.message.reply_text("❌ Key generate nahi hui. API status aur Admin Token check karein.")
