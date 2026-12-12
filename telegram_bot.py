@@ -64,22 +64,22 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         [InlineKeyboardButton("📢 OFFICIAL CHANNEL", url="https://t.me/GIRLS_BOYS_DP_STYLISH", style="primary")],
     ]
     welcome = (
-        "╭━━━〔 <b>SMART CHAT API</b> 〕━━━╮\\n"
-        "   <b>🔐 PREMIUM KEY MANAGER</b>\\n"
-        "╰━━━━━━━━━━━━━━━━━━━━━━━━━━╯\\n\\n"
-        "✨ <i>Your private Chat API key command center</i>\\n"
-        "⚡ <b>SECURE • FAST • RELIABLE</b>\\n\\n"
-        "┌ <b>KEY MANAGEMENT</b>\\n"
-        "├ 💬 Generate Chat API Key\\n"
-        "├ 🔑 View your generated keys\\n"
-        "├ 📡 Check live API status\\n"
-        "└ 🗑️ Revoke a key anytime\\n\\n"
-        "┌ <b>QUICK COMMANDS</b>\\n"
-        "├ <code>/generate</code> — Create a key\\n"
-        "├ <code>/mykeys</code> — View your keys\\n"
-        "├ <code>/delete KEY_ID</code> — Revoke a key\\n"
-        "└ <code>/status</code> — Check API health\\n\\n"
-        "👑 <b>OWNER:</b> @SMART_OPll\\n"
+        "╭━━━〔 <b>SMART CHAT API</b> 〕━━━╮\n"
+        "   <b>🔐 PREMIUM KEY MANAGER</b>\n"
+        "╰━━━━━━━━━━━━━━━━━━━━━━━━━━╯\n\n"
+        "✨ <i>Your private Chat API key command center</i>\n"
+        "⚡ <b>SECURE • FAST • RELIABLE</b>\n\n"
+        "┌ <b>KEY MANAGEMENT</b>\n"
+        "├ 💬 Generate Chat API Key\n"
+        "├ 🔑 View your generated keys\n"
+        "├ 📡 Check live API status\n"
+        "└ 🗑️ Revoke a key anytime\n\n"
+        "┌ <b>QUICK COMMANDS</b>\n"
+        "├ <code>/generate</code> — Create a key\n"
+        "├ <code>/mykeys</code> — View your keys\n"
+        "├ <code>/delete KEY_ID</code> — Revoke a key\n"
+        "└ <code>/status</code> — Check API health\n\n"
+        "👑 <b>OWNER:</b> @SMART_OPll\n"
         "<i>Choose an option below to continue.</i>"
     )
     await update.effective_message.reply_text(
@@ -111,12 +111,12 @@ async def generate(update: Update, context: ContextTypes.DEFAULT_TYPE):
             InlineKeyboardButton("📋 COPY API KEY", copy_text=CopyTextButton(text=str(key)))
         ]])
         await update.effective_message.reply_text(
-            "✅ <b>SMART CHAT API KEY CREATED</b>\\n"
-            f"🆔 <b>Key ID:</b> {html.escape(str(data.get('id', 'N/A')))}\\n"
-            f"🏷️ <b>Label:</b> {html.escape(str(data.get('label', label)))}\\n\\n"
-            "🔑 <b>YOUR API KEY</b>\\n"
-            f"<code>{safe_key}</code>\\n\\n"
-            "👇 <b>Tap the button below to copy your key.</b>\\n"
+            "✅ <b>SMART CHAT API KEY CREATED</b>\n"
+            f"🆔 <b>Key ID:</b> {html.escape(str(data.get('id', 'N/A')))}\n"
+            f"🏷️ <b>Label:</b> {html.escape(str(data.get('label', label)))}\n\n"
+            "🔑 <b>YOUR API KEY</b>\n"
+            f"<code>{safe_key}</code>\n\n"
+            "👇 <b>Tap the button below to copy your key.</b>\n"
             "⚠️ <b>Keep this key private.</b> It is shown only once.",
             parse_mode=ParseMode.HTML,
             reply_markup=copy_keyboard,
@@ -215,12 +215,12 @@ async def menu_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 InlineKeyboardButton("📋 COPY API KEY", copy_text=CopyTextButton(text=str(key)))
             ]])
             await query.message.reply_text(
-                "✅ <b>SMART CHAT API KEY CREATED</b>\\n"
-            f"🆔 <b>Key ID:</b> {html.escape(str(data.get('id', 'N/A')))}\\n"
-            f"🏷️ <b>Label:</b> {html.escape(str(data.get('label', label)))}\\n\\n"
-            "🔑 <b>YOUR API KEY</b>\\n"
-            f"<code>{safe_key}</code>\\n\\n"
-            "👇 <b>Tap the button below to copy your key.</b>\\n"
+                "✅ <b>SMART CHAT API KEY CREATED</b>\n"
+            f"🆔 <b>Key ID:</b> {html.escape(str(data.get('id', 'N/A')))}\n"
+            f"🏷️ <b>Label:</b> {html.escape(str(data.get('label', label)))}\n\n"
+            "🔑 <b>YOUR API KEY</b>\n"
+            f"<code>{safe_key}</code>\n\n"
+            "👇 <b>Tap the button below to copy your key.</b>\n"
             "⚠️ <b>Keep this key private.</b> It is shown only once.",
                 parse_mode=ParseMode.HTML,
                 reply_markup=copy_keyboard,
