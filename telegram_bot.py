@@ -52,35 +52,34 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not await private_owner(update):
         return
     keyboard = [
-        [InlineKeyboardButton("⚡ GENERATE CHAT KEY", callback_data="generate:chat")],
+        [InlineKeyboardButton("💬 Generate Chat Key", callback_data="generate:chat", style="success")],
         [
-            InlineKeyboardButton("🗝️ MY API KEYS", callback_data="mykeys"),
-            InlineKeyboardButton("🗑️ DELETE KEY", callback_data="delete_help"),
+            InlineKeyboardButton("🔑 My Keys", callback_data="mykeys", style="primary"),
+            InlineKeyboardButton("📡 API Status", callback_data="status", style="success"),
         ],
-        [InlineKeyboardButton("📡 LIVE API STATUS", callback_data="status")],
-        [InlineKeyboardButton("💎 PREMIUM ACCESS", url="https://t.me/SMART_OPll")],
-        [
-            InlineKeyboardButton("👑 OWNER", url="https://t.me/SMART_OPll"),
-            InlineKeyboardButton("🛟 SUPPORT", url="https://t.me/SMART_MUSIC_SUPPORT"),
-        ],
-        [InlineKeyboardButton("📢 OFFICIAL CHANNEL", url="https://t.me/GIRLS_BOYS_DP_STYLISH")],
+        [InlineKeyboardButton("🗑️ Delete a Key", callback_data="delete_help", style="danger")],
+        [InlineKeyboardButton("⚡ POWERED BY SMART BOY", url="https://t.me/SMART_OPll", style="success")],
+        [InlineKeyboardButton("👑 OWNER @SMART_OPll", url="https://t.me/SMART_OPll", style="primary")],
+        [InlineKeyboardButton("💬 SUPPORT GROUP", url="https://t.me/SMART_MUSIC_SUPPORT", style="success")],
+        [InlineKeyboardButton("📢 OFFICIAL CHANNEL", url="https://t.me/GIRLS_BOYS_DP_STYLISH", style="primary")],
     ]
     welcome = (
         "╭━━━〔 <b>SMART CHAT API</b> 〕━━━╮\\n"
-        "   <b>👑 PREMIUM CONTROL PANEL</b>\\n"
-        "╰━━━━━━━━━━━━━━━━━━━━╯\\n\\n"
-        "✨ <i>Your private API key command center</i>\\n"
-        "🔐 <b>SECURE • FAST • RELIABLE</b>\\n\\n"
+        "   <b>🔐 PREMIUM KEY MANAGER</b>\\n"
+        "╰━━━━━━━━━━━━━━━━━━━━━━━━━━╯\\n\\n"
+        "✨ <i>Your private Chat API key command center</i>\\n"
+        "⚡ <b>SECURE • FAST • RELIABLE</b>\\n\\n"
         "┌ <b>KEY MANAGEMENT</b>\\n"
-        "├ ⚡ Generate your Chat API key\\n"
-        "├ 🗝️ View your active keys\\n"
+        "├ 💬 Generate Chat API Key\\n"
+        "├ 🔑 View your generated keys\\n"
+        "├ 📡 Check live API status\\n"
         "└ 🗑️ Revoke a key anytime\\n\\n"
         "┌ <b>QUICK COMMANDS</b>\\n"
         "├ <code>/generate</code> — Create a key\\n"
         "├ <code>/mykeys</code> — View your keys\\n"
-        "├ <code>/delete KEY_ID</code> — Delete a key\\n"
+        "├ <code>/delete KEY_ID</code> — Revoke a key\\n"
         "└ <code>/status</code> — Check API health\\n\\n"
-        f"👤 <b>OWNER:</b> @SMART_OPll  <b>• ID:</b> <code>{OWNER_ID}</code>\\n"
+        "👑 <b>OWNER:</b> @SMART_OPll\\n"
         "<i>Choose an option below to continue.</i>"
     )
     await update.effective_message.reply_text(
@@ -112,12 +111,13 @@ async def generate(update: Update, context: ContextTypes.DEFAULT_TYPE):
             InlineKeyboardButton("📋 COPY API KEY", copy_text=CopyTextButton(text=str(key)))
         ]])
         await update.effective_message.reply_text(
-            "✅ <b>SMART CHAT API KEY CREATED</b>\\n\\n"
-            f"🏷️ <b>Label:</b> {html.escape(str(data.get('label', label)))}\\n"
-            "🔑 <b>Your API Key:</b>\\n"
-            f"<pre>{safe_key}</pre>\\n"
-            "👇 <b>Copy your key using the button below.</b>\\n"
-            "⚠️ <b>Keep it private.</b> Save it securely; the bot cannot show this full key again.",
+            "✅ <b>SMART CHAT API KEY CREATED</b>\\n"
+            f"🆔 <b>Key ID:</b> {html.escape(str(data.get('id', 'N/A')))}\\n"
+            f"🏷️ <b>Label:</b> {html.escape(str(data.get('label', label)))}\\n\\n"
+            "🔑 <b>YOUR API KEY</b>\\n"
+            f"<code>{safe_key}</code>\\n\\n"
+            "👇 <b>Tap the button below to copy your key.</b>\\n"
+            "⚠️ <b>Keep this key private.</b> It is shown only once.",
             parse_mode=ParseMode.HTML,
             reply_markup=copy_keyboard,
         )
@@ -215,12 +215,13 @@ async def menu_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 InlineKeyboardButton("📋 COPY API KEY", copy_text=CopyTextButton(text=str(key)))
             ]])
             await query.message.reply_text(
-                "✅ <b>SMART CHAT API KEY CREATED</b>\\n\\n"
-                f"🏷️ <b>Label:</b> {html.escape(str(data.get('label', label)))}\\n"
-                "🔑 <b>Your API Key:</b>\\n"
-                f"<pre>{safe_key}</pre>\\n"
-                "👇 <b>Copy your key using the button below.</b>\\n"
-                "⚠️ <b>Keep it private.</b> Save it securely; the bot cannot show this full key again.",
+                "✅ <b>SMART CHAT API KEY CREATED</b>\\n"
+            f"🆔 <b>Key ID:</b> {html.escape(str(data.get('id', 'N/A')))}\\n"
+            f"🏷️ <b>Label:</b> {html.escape(str(data.get('label', label)))}\\n\\n"
+            "🔑 <b>YOUR API KEY</b>\\n"
+            f"<code>{safe_key}</code>\\n\\n"
+            "👇 <b>Tap the button below to copy your key.</b>\\n"
+            "⚠️ <b>Keep this key private.</b> It is shown only once.",
                 parse_mode=ParseMode.HTML,
                 reply_markup=copy_keyboard,
             )
