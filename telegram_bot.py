@@ -3,7 +3,7 @@ import os
 
 import httpx
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
-from telegram.constants import ChatType
+from telegram.constants import ChatType, ParseMode
 from telegram.ext import Application, CallbackQueryHandler, CommandHandler, ContextTypes
 
 logging.basicConfig(
@@ -51,31 +51,42 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not await private_owner(update):
         return
     keyboard = [
-        [InlineKeyboardButton("🟢 Generate Chat Key", callback_data="generate:chat")],
+        [InlineKeyboardButton("⚡ GENERATE CHAT KEY", callback_data="generate:chat")],
         [
-            InlineKeyboardButton("🔵 My Keys", callback_data="mykeys"),
-            InlineKeyboardButton("🔴 Delete Key", callback_data="delete_help"),
+            InlineKeyboardButton("🗝️ MY API KEYS", callback_data="mykeys"),
+            InlineKeyboardButton("🗑️ DELETE KEY", callback_data="delete_help"),
         ],
-        [InlineKeyboardButton("🟠 API Status", callback_data="status")],
+        [InlineKeyboardButton("📡 LIVE API STATUS", callback_data="status")],
+        [InlineKeyboardButton("💎 PREMIUM ACCESS", url="https://t.me/SMART_OPll")],
         [
-            InlineKeyboardButton("🧡 Owner", url="https://t.me/SMART_OPll"),
-            InlineKeyboardButton("🌸 Premium Plans", url="https://t.me/SMART_OPll"),
+            InlineKeyboardButton("👑 OWNER", url="https://t.me/SMART_OPll"),
+            InlineKeyboardButton("🛟 SUPPORT", url="https://t.me/SMART_MUSIC_SUPPORT"),
         ],
-        [
-            InlineKeyboardButton("💚 Support Group", url="https://t.me/SMART_MUSIC_SUPPORT"),
-            InlineKeyboardButton("🩵 Channel", url="https://t.me/GIRLS_BOYS_DP_STYLISH"),
-        ],
+        [InlineKeyboardButton("📢 OFFICIAL CHANNEL", url="https://t.me/GIRLS_BOYS_DP_STYLISH")],
     ]
+    welcome = (
+        "╭━━━〔 <b>SMART CHAT API</b> 〕━━━╮\\n"
+        "   <b>👑 PREMIUM CONTROL PANEL</b>\\n"
+        "╰━━━━━━━━━━━━━━━━━━━━╯\\n\\n"
+        "✨ <i>Your private API key command center</i>\\n"
+        "🔐 <b>SECURE • FAST • RELIABLE</b>\\n\\n"
+        "┌ <b>KEY MANAGEMENT</b>\\n"
+        "├ ⚡ Generate your Chat API key\\n"
+        "├ 🗝️ View your active keys\\n"
+        "└ 🗑️ Revoke a key anytime\\n\\n"
+        "┌ <b>QUICK COMMANDS</b>\\n"
+        "├ <code>/generate</code> — Create a key\\n"
+        "├ <code>/mykeys</code> — View your keys\\n"
+        "├ <code>/delete KEY_ID</code> — Delete a key\\n"
+        "└ <code>/status</code> — Check API health\\n\\n"
+        f"👤 <b>OWNER:</b> @SMART_OPll  <b>• ID:</b> <code>{OWNER_ID}</code>\\n"
+        "<i>Choose an option below to continue.</i>"
+    )
     await update.effective_message.reply_text(
-        "🤖 SMART CHAT API KEY MANAGER\n\n"
-        "🔐 Owner-only Chat API key control panel\n\n"
-        "/generate - Nayi Chat API key banayein\n"
-        "/mykeys - Apni keys dekhein\n"
-        "/delete KEY_ID - Key delete karein\n"
-        "/help - Commands dekhein\n\n"
-        f"Owner ID: {OWNER_ID}\n"
-        "Owner: @SMART_OPll",
+        welcome,
         reply_markup=InlineKeyboardMarkup(keyboard),
+        parse_mode=ParseMode.HTML,
+        disable_web_page_preview=True,
     )
 
 
