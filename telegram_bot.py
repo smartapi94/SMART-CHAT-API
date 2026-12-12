@@ -1,6 +1,8 @@
 import html
+import json
 import logging
 import os
+from pathlib import Path
 
 import httpx
 from telegram import CopyTextButton, InlineKeyboardButton, InlineKeyboardMarkup, Update
@@ -19,6 +21,30 @@ ADMIN_TOKEN = os.getenv("SMART_ADMIN_TOKEN", "").strip()
 API_BASE = os.getenv(
     "API_BASE_URL", "https://smart-chat-api-production.up.railway.app"
 ).strip().rstrip("/")
+ADMIN_STORE_PATH = Path(os.getenv("ADMIN_STORE_PATH", "/app/data/smart_chat_admins.json"))
+
+
+def load_admin_ids() -> set[str]:
+    try:
+        data = json.loads(ADMIN_STORE_PATH.read_text(encoding="utf-8"))
+        return {str(x) for x in data if str(x).isdigit()} if isinstance(data, list) else set()
+    except FileNotFoundError:
+        return set()
+    except (OSError, json.JSONDecodeError):
+        log.exception("Could not read admin store")
+        return set()
+
+
+def save_admin_ids(admin_ids: set[str]) -> None:
+    ADMIN_STORE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    temp_path = ADMIN_STORE_PATH.with_suffix(".tmp")
+    temp_path.write_text(json.dumps(sorted(admin_ids), indent=2), encoding="utf-8")
+    temp_path.replace(ADMIN_STORE_PATH)
+
+
+def is_admin(update: Update) -> bool:
+    user = update.effective_user
+    return bool(user and (is_owner(update) or str(user.id) in load_admin_ids()))
 
 
 def is_owner(update: Update) -> bool:
@@ -34,12 +60,12 @@ async def private_chat(update: Update) -> bool:
     return True
 
 
-async def private_owner(update: Update) -> bool:
+async def private_admin(update: Update) -> bool:
     if not await private_chat(update):
         return False
-    if not is_owner(update):
+    if not is_admin(update):
         if update.effective_message:
-            await update.effective_message.reply_text("⛔ Access denied. API key management sirf owner ke liye hai.")
+            await update.effective_message.reply_text("⛔ Access denied. Ye feature sirf Owner/Admin ke liye hai.")
         return False
     return True
 
@@ -69,6 +95,8 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         [InlineKeyboardButton("💬 SUPPORT GROUP", url="https://t.me/SMART_MUSIC_SUPPORT", style="success")],
         [InlineKeyboardButton("📢 OFFICIAL CHANNEL", url="https://t.me/GIRLS_BOYS_DP_STYLISH", style="primary")],
     ]
+    if is_owner(update):
+        keyboard.insert(3, [InlineKeyboardButton("👑 Admin Management", callback_data="admin_menu", style="primary")])
     welcome = (
         "╭━━━〔 <b>SMART CHAT API</b> 〕━━━╮\n"
         "   <b>🔐 PREMIUM KEY MANAGER</b>\n"
@@ -101,7 +129,7 @@ async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 
 async def generate(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    if not await private_owner(update):
+    if not await private_admin(update):
         return
     label = "smart-chat"
     if context.args:
@@ -208,7 +236,7 @@ async def menu_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not await private_chat(update):
         return
     action = query.data or ""
-    if action in {"generate:chat", "mykeys", "delete_help"} and not is_owner(update):
+    if action in {"generate:chat", "mykeys", "delete_help"} and not is_admin(update):
         return await query.message.reply_text("⛔ Ye option sirf bot owner ke liye hai.")
     if action == "generate:chat":
         label = "smart-chat"
@@ -241,7 +269,76 @@ async def menu_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await query.message.reply_text("🔴 Key delete karne ke liye /mykeys se ID dekhein, phir /delete KEY_ID bhejein.")
     elif action == "status":
         await status_command(update, context)
+    elif action == "admin_menu":
+        if not is_owner(update):
+            return await query.message.reply_text("⛔ Sirf Owner admin manage kar sakta hai.")
+        keyboard = InlineKeyboardMarkup([
+            [InlineKeyboardButton("➕ Add Admin", callback_data="admin_add_help", style="success")],
+            [InlineKeyboardButton("➖ Remove Admin", callback_data="admin_remove_help", style="danger")],
+            [InlineKeyboardButton("👥 Admin List", callback_data="admin_list", style="primary")],
+        ])
+        await query.message.reply_text("👑 <b>SMART CHAT ADMIN PANEL</b>\n\nAdmin ko API key generate/manage karne ki permission milegi. Admin kisi aur ko Admin nahi bana sakta.\n\n/addadmin USER_ID\n/removeadmin USER_ID\n/admins", parse_mode=ParseMode.HTML, reply_markup=keyboard)
+    elif action == "admin_add_help":
+        if is_owner(update):
+            await query.message.reply_text("➕ Admin banane ke liye bhejein: /addadmin 123456789")
+    elif action == "admin_remove_help":
+        if is_owner(update):
+            await query.message.reply_text("➖ Admin hatane ke liye bhejein: /removeadmin 123456789")
+    elif action == "admin_list":
+        if is_owner(update):
+            ids = sorted(load_admin_ids())
+            await query.message.reply_text("👥 Extra Admins:\n" + ("\n".join(ids) if ids else "Abhi koi extra Admin nahi hai."))
 
+
+
+async def addadmin(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not await private_owner(update):
+        return
+    if len(context.args) != 1 or not context.args[0].isdigit():
+        await update.effective_message.reply_text("Use: /addadmin USER_ID")
+        return
+    user_id = context.args[0]
+    if user_id == OWNER_ID:
+        await update.effective_message.reply_text("Owner ko alag se Admin banane ki zaroorat nahi hai.")
+        return
+    ids = load_admin_ids()
+    if user_id in ids:
+        await update.effective_message.reply_text("Ye user pehle se Admin hai.")
+        return
+    ids.add(user_id)
+    try:
+        save_admin_ids(ids)
+        await update.effective_message.reply_text(f"✅ User ID {user_id} ko Admin bana diya. Woh API keys manage kar sakta hai, lekin Admins manage nahi kar sakta.")
+    except OSError:
+        log.exception("Could not save admin list")
+        await update.effective_message.reply_text("❌ Admin save nahi hua. Railway volume/path check karein.")
+
+
+async def removeadmin(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not await private_owner(update):
+        return
+    if len(context.args) != 1 or not context.args[0].isdigit():
+        await update.effective_message.reply_text("Use: /removeadmin USER_ID")
+        return
+    user_id = context.args[0]
+    ids = load_admin_ids()
+    if user_id not in ids:
+        await update.effective_message.reply_text("Ye user Admin list mein nahi mila.")
+        return
+    ids.remove(user_id)
+    try:
+        save_admin_ids(ids)
+        await update.effective_message.reply_text(f"✅ User ID {user_id} se Admin access hata diya.")
+    except OSError:
+        log.exception("Could not save admin list")
+        await update.effective_message.reply_text("❌ Admin update nahi hua. Railway volume/path check karein.")
+
+
+async def admins(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not await private_owner(update):
+        return
+    ids = sorted(load_admin_ids())
+    await update.effective_message.reply_text("👑 Owner: " + OWNER_ID + "\n👥 Extra Admins:\n" + ("\n".join(ids) if ids else "Abhi koi extra Admin nahi hai."))
 
 
 async def post_init(app: Application):
@@ -252,6 +349,9 @@ async def post_init(app: Application):
         ("mykeys", "View your API keys"),
         ("delete", "Delete a key by ID"),
         ("status", "Check API status"),
+        ("addadmin", "Owner: add an admin"),
+        ("removeadmin", "Owner: remove an admin"),
+        ("admins", "Owner: list admins"),
         ("help", "Show help and menu"),
     ])
     log.info("Telegram command menu configured")
@@ -276,6 +376,9 @@ def main():
     app.add_handler(CommandHandler("mykeys", mykeys))
     app.add_handler(CommandHandler("delete", delete))
     app.add_handler(CommandHandler("status", status_command))
+    app.add_handler(CommandHandler("addadmin", addadmin))
+    app.add_handler(CommandHandler("removeadmin", removeadmin))
+    app.add_handler(CommandHandler("admins", admins))
     app.add_handler(CallbackQueryHandler(menu_callback))
     log.info("SMART CHAT API Key Manager polling started")
     app.run_polling(drop_pending_updates=True)
