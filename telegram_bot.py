@@ -26,14 +26,20 @@ def is_owner(update: Update) -> bool:
     return bool(user and OWNER_ID.isdigit() and str(user.id) == OWNER_ID)
 
 
-async def private_owner(update: Update) -> bool:
+async def private_chat(update: Update) -> bool:
     if not update.effective_chat or update.effective_chat.type != ChatType.PRIVATE:
         if update.effective_message:
             await update.effective_message.reply_text("Security ke liye bot ko private chat mein use karein.")
         return False
+    return True
+
+
+async def private_owner(update: Update) -> bool:
+    if not await private_chat(update):
+        return False
     if not is_owner(update):
         if update.effective_message:
-            await update.effective_message.reply_text("⛔ Access denied. Ye owner-only bot hai.")
+            await update.effective_message.reply_text("⛔ Access denied. API key management sirf owner ke liye hai.")
         return False
     return True
 
@@ -49,7 +55,7 @@ async def api_request(method: str, path: str, **kwargs):
 
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    if not await private_owner(update):
+    if not await private_chat(update):
         return
     keyboard = [
         [InlineKeyboardButton("💬 Generate Chat Key", callback_data="generate:chat", style="success")],
@@ -199,9 +205,11 @@ async def menu_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not query:
         return
     await query.answer()
-    if not await private_owner(update):
+    if not await private_chat(update):
         return
     action = query.data or ""
+    if action in {"generate:chat", "mykeys", "delete_help"} and not is_owner(update):
+        return await query.message.reply_text("⛔ Ye option sirf bot owner ke liye hai.")
     if action == "generate:chat":
         label = "smart-chat"
         try:
