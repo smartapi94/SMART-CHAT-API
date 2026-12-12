@@ -224,6 +224,20 @@ async def menu_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await status_command(update, context)
 
 
+
+async def post_init(app: Application):
+    # Telegram's command menu gives users tappable commands, including /start.
+    await app.bot.set_my_commands([
+        ("start", "Open SMART CHAT API menu"),
+        ("generate", "Generate a Chat API key"),
+        ("mykeys", "View your API keys"),
+        ("delete", "Delete a key by ID"),
+        ("status", "Check API status"),
+        ("help", "Show help and menu"),
+    ])
+    log.info("Telegram command menu configured")
+
+
 def main():
     missing = [
         name for name, value in (
@@ -236,7 +250,7 @@ def main():
         raise RuntimeError("Missing required environment variables: " + ", ".join(missing))
     if not OWNER_ID.isdigit():
         raise RuntimeError("TELEGRAM_OWNER_ID must be your numeric Telegram user ID")
-    app = Application.builder().token(BOT_TOKEN).build()
+    app = Application.builder().token(BOT_TOKEN).post_init(post_init).build()
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("help", help_command))
     app.add_handler(CommandHandler("generate", generate))
