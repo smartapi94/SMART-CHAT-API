@@ -51,10 +51,7 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not await private_owner(update):
         return
     keyboard = [
-        [
-            InlineKeyboardButton("🟢 Generate Chat Key", callback_data="generate:chat"),
-            InlineKeyboardButton("🟢 Generate Music Key", callback_data="generate:music"),
-        ],
+        [InlineKeyboardButton("🟢 Generate Chat Key", callback_data="generate:chat")],
         [
             InlineKeyboardButton("🔵 My Keys", callback_data="mykeys"),
             InlineKeyboardButton("🔴 Delete Key", callback_data="delete_help"),
@@ -70,9 +67,9 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         ],
     ]
     await update.effective_message.reply_text(
-        "🤖 SMART API KEY MANAGER\n\n"
-        "🔐 Owner-only API key control panel\n\n"
-        "/generate - Nayi API key banayein\n"
+        "🤖 SMART CHAT API KEY MANAGER\n\n"
+        "🔐 Owner-only Chat API key control panel\n\n"
+        "/generate - Nayi Chat API key banayein\n"
         "/mykeys - Apni keys dekhein\n"
         "/delete KEY_ID - Key delete karein\n"
         "/help - Commands dekhein\n\n"
@@ -89,7 +86,7 @@ async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
 async def generate(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not await private_owner(update):
         return
-    label = "telegram-bot"
+    label = "smart-chat"
     if context.args:
         label = " ".join(context.args)[:64].strip()
     try:
@@ -99,7 +96,7 @@ async def generate(update: Update, context: ContextTypes.DEFAULT_TYPE):
             await update.effective_message.reply_text("❌ API ne key return nahi ki. Railway logs check karein.")
             return
         await update.effective_message.reply_text(
-            "✅ Nayi SMART API Key ban gayi!\n\n"
+            "✅ Nayi SMART CHAT API Key ban gayi!\n\n"
             f"Label: {data.get('label', label)}\n"
             f"API Key:\n{key}\n\n"
             "⚠️ Ise abhi copy karke private jagah save karein. "
@@ -122,9 +119,9 @@ async def mykeys(update: Update, context: ContextTypes.DEFAULT_TYPE):
         data = await api_request("GET", "/admin/keys")
         keys = data.get("keys", [])
         if not keys:
-            await update.effective_message.reply_text("Abhi koi API key nahi bani hai.")
+            await update.effective_message.reply_text("Abhi koi Chat API key nahi bani hai.")
             return
-        lines = ["🔑 SMART API KEYS (full keys yahan nahi dikhengi):"]
+        lines = ["🔑 SMART CHAT API KEYS (full keys yahan nahi dikhengi):"]
         for item in keys[:50]:
             lines.append(
                 f"ID: {item.get('id')} | {item.get('label')} | "
@@ -162,7 +159,6 @@ async def delete(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await update.effective_message.reply_text("❌ SMART-CHAT-API se connection nahi ho paya.")
 
 
-
 async def status_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not await private_owner(update):
         return
@@ -187,8 +183,8 @@ async def menu_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not await private_owner(update):
         return
     action = query.data or ""
-    if action.startswith("generate:"):
-        label = action.split(":", 1)[1]
+    if action == "generate:chat":
+        label = "smart-chat"
         try:
             data = await api_request("POST", "/admin/keys", json={"label": label})
             key = data.get("api_key")
@@ -196,7 +192,7 @@ async def menu_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 await query.message.reply_text("❌ API ne key return nahi ki.")
                 return
             await query.message.reply_text(
-                "✅ Nayi SMART API Key ban gayi!\n\n"
+                "✅ Nayi SMART CHAT API Key ban gayi!\n\n"
                 f"Label: {data.get('label', label)}\n"
                 f"API Key:\n{key}\n\n"
                 "⚠️ Ise private jagah save karein. Ye key dobara nahi dikhai jayegi."
@@ -231,7 +227,7 @@ def main():
     app.add_handler(CommandHandler("delete", delete))
     app.add_handler(CommandHandler("status", status_command))
     app.add_handler(CallbackQueryHandler(menu_callback))
-    log.info("SMART API Key Manager polling started")
+    log.info("SMART CHAT API Key Manager polling started")
     app.run_polling(drop_pending_updates=True)
 
 
