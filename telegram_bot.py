@@ -3,7 +3,7 @@ import logging
 import os
 
 import httpx
-from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
+from telegram import CopyTextButton, InlineKeyboardButton, InlineKeyboardMarkup, Update
 from telegram.constants import ChatType, ParseMode
 from telegram.ext import Application, CallbackQueryHandler, CommandHandler, ContextTypes
 
@@ -108,13 +108,18 @@ async def generate(update: Update, context: ContextTypes.DEFAULT_TYPE):
             await update.effective_message.reply_text("❌ API ne key return nahi ki. Railway logs check karein.")
             return
         safe_key = html.escape(str(key))
+        copy_keyboard = InlineKeyboardMarkup([[
+            InlineKeyboardButton("📋 COPY API KEY", copy_text=CopyTextButton(text=str(key)))
+        ]])
         await update.effective_message.reply_text(
-            "✅ <b>SMART CHAT API KEY CREATED</b>\n\n"
-            f"🏷️ <b>Label:</b> {html.escape(str(data.get('label', label)))}\n"
-            "🔑 <b>Your API Key (tap the copy icon):</b>\n"
-            f"<pre>{safe_key}</pre>\n"
+            "✅ <b>SMART CHAT API KEY CREATED</b>\\n\\n"
+            f"🏷️ <b>Label:</b> {html.escape(str(data.get('label', label)))}\\n"
+            "🔑 <b>Your API Key:</b>\\n"
+            f"<pre>{safe_key}</pre>\\n"
+            "👇 <b>Copy your key using the button below.</b>\\n"
             "⚠️ <b>Keep it private.</b> Save it securely; the bot cannot show this full key again.",
             parse_mode=ParseMode.HTML,
+            reply_markup=copy_keyboard,
         )
     except httpx.HTTPStatusError as exc:
         log.warning("Key create failed with HTTP %s", exc.response.status_code)
@@ -206,13 +211,18 @@ async def menu_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 await query.message.reply_text("❌ API ne key return nahi ki.")
                 return
             safe_key = html.escape(str(key))
+            copy_keyboard = InlineKeyboardMarkup([[
+                InlineKeyboardButton("📋 COPY API KEY", copy_text=CopyTextButton(text=str(key)))
+            ]])
             await query.message.reply_text(
-                "✅ <b>SMART CHAT API KEY CREATED</b>\n\n"
-                f"🏷️ <b>Label:</b> {html.escape(str(data.get('label', label)))}\n"
-                "🔑 <b>Your API Key (tap the copy icon):</b>\n"
-                f"<pre>{safe_key}</pre>\n"
+                "✅ <b>SMART CHAT API KEY CREATED</b>\\n\\n"
+                f"🏷️ <b>Label:</b> {html.escape(str(data.get('label', label)))}\\n"
+                "🔑 <b>Your API Key:</b>\\n"
+                f"<pre>{safe_key}</pre>\\n"
+                "👇 <b>Copy your key using the button below.</b>\\n"
                 "⚠️ <b>Keep it private.</b> Save it securely; the bot cannot show this full key again.",
                 parse_mode=ParseMode.HTML,
+                reply_markup=copy_keyboard,
             )
         except httpx.HTTPError:
             await query.message.reply_text("❌ Key generate nahi hui. API status aur Admin Token check karein.")
